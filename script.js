@@ -85,17 +85,30 @@
     }
   }
 
-  // Push updated ladder to Firebase + save to history
-  function updateLadder() {
-    saveHistory(currentLadder);
-    ladderRef.set(currentLadder);
-  }
+// Push updated ladder to Firebase (only after user actions)
+function updateLadder() {
+  if (!Array.isArray(currentLadder)) return; // safety
+  ladderRef.set(currentLadder);
 
-  // Sync ladder from Firebase
-  ladderRef.on("value", (snapshot) => {
-    currentLadder = snapshot.val() || [];
-    renderLadder(currentLadder);
+  // Also store history
+  const timestamp = new Date().toISOString();
+  historyRef.push({
+    timestamp,
+    ladder: currentLadder
   });
+}
+
+// Sync ladder from Firebase on load or external change
+ladderRef.on("value", (snapshot) => {
+  const ladderData = snapshot.val();
+  if (Array.isArray(ladderData)) {
+    currentLadder = ladderData;
+    renderLadder(currentLadder);
+  } else {
+    currentLadder = [];
+  }
+});
+
 
   // Hook up buttons
   addButton.addEventListener("click", addPlayer);
