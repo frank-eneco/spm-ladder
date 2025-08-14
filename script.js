@@ -1,5 +1,5 @@
 <script>
-  // Your web app's Firebase configuration
+  // Firebase config stays the same
   const firebaseConfig = {
     apiKey: "AIzaSyCTfDaYZ5e7frfkVQpnJS460a5_xOI2cwA",
     authDomain: "spm-ladder.firebaseapp.com",
@@ -12,6 +12,7 @@
   firebase.initializeApp(firebaseConfig);
   const db = firebase.database();
   const ladderRef = db.ref("ladder");
+  const historyRef = db.ref("ladderHistory");
 
   const ladderEl = document.getElementById("ladder");
   const playerInput = document.getElementById("playerInput");
@@ -19,6 +20,14 @@
   const resetButton = document.getElementById("resetButton");
 
   let currentLadder = [];
+
+  // Save current ladder to history
+  function saveHistory(ladder) {
+    historyRef.push({
+      timestamp: Date.now(),
+      ladder: ladder
+    });
+  }
 
   // Render ladder list
   function renderLadder(players) {
@@ -40,57 +49,46 @@
     });
   }
 
-  // Add a new player (safe)
+  // Add a new player
   function addPlayer() {
     const name = playerInput.value.trim();
-    if (!name) return;
-    ladderRef.once("value").then(snapshot => {
-      const ladder = snapshot.val() || [];
-      ladder.push(name);
-      ladderRef.set(ladder);
-    });
-    playerInput.value = "";
+    if (name) {
+      currentLadder.push(name);
+      playerInput.value = "";
+      updateLadder();
+    }
   }
 
-  // Remove a player (safe)
+  // Remove a player
   function removePlayer(index) {
-    ladderRef.once("value").then(snapshot => {
-      const ladder = snapshot.val() || [];
-      if (ladder[index] !== undefined) {
-        ladder.splice(index, 1);
-        ladderRef.set(ladder);
-      }
-    });
+    currentLadder.splice(index, 1);
+    updateLadder();
   }
 
-  // Move player up (safe)
+  // Move player up
   function moveUp(index) {
-    if (index <= 0) return;
-    ladderRef.once("value").then(snapshot => {
-      const ladder = snapshot.val() || [];
-      if (ladder[index] !== undefined && ladder[index - 1] !== undefined) {
-        [ladder[index - 1], ladder[index]] = [ladder[index], ladder[index - 1]];
-        ladderRef.set(ladder);
-      }
-    });
+    [currentLadder[index - 1], currentLadder[index]] = [currentLadder[index], currentLadder[index - 1]];
+    updateLadder();
   }
 
-  // Move player down (safe)
+  // Move player down
   function moveDown(index) {
-    ladderRef.once("value").then(snapshot => {
-      const ladder = snapshot.val() || [];
-      if (ladder[index] !== undefined && ladder[index + 1] !== undefined) {
-        [ladder[index + 1], ladder[index]] = [ladder[index], ladder[index + 1]];
-        ladderRef.set(ladder);
-      }
-    });
+    [currentLadder[index + 1], currentLadder[index]] = [currentLadder[index], currentLadder[index + 1]];
+    updateLadder();
   }
 
-  // Reset ladder (safe)
+  // Reset ladder
   function resetLadder() {
     if (confirm("Are you sure you want to reset the ladder?")) {
-      ladderRef.set([]);
+      currentLadder = [];
+      updateLadder();
     }
+  }
+
+  // Push updated ladder to Firebase + save to history
+  function updateLadder() {
+    saveHistory(currentLadder);
+    ladderRef.set(currentLadder);
   }
 
   // Sync ladder from Firebase
