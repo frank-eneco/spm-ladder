@@ -21,6 +21,15 @@
 
   let currentLadder = [];
 
+  const viewHistoryBtn = document.getElementById('viewHistoryBtn');
+  const historyContainer = document.getElementById('historyContainer');
+  
+  // Show/hide history
+  viewHistoryBtn.addEventListener('click', () => {
+      historyContainer.classList.toggle('hidden');
+  });
+
+
   // Save current ladder to history
   function saveHistory(ladder) {
     historyRef.push({
