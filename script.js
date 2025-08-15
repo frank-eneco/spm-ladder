@@ -10,14 +10,32 @@
 
   firebase.initializeApp(firebaseConfig);
   const db = firebase.database(); // Realtime DB
-  // Automatically sign in users anonymously  
-  const auth = firebase.auth();
-    
-  auth.signInAnonymously()
-    .catch(err => {
+  
+
+const auth = firebase.auth();
+
+// Disable UI until signed in
+setUIEnabled(false);
+
+// Listen for auth state
+auth.onAuthStateChanged(user => {
+  if (user) {
+    console.log("Signed in (anon):", user.uid);
+    setUIEnabled(true);
+  } else {
+    console.log("Not signed in, starting anonymous login...");
+    auth.signInAnonymously().catch(err => {
       console.error("Anonymous sign-in failed:", err);
     });
+  }
+});
 
+// Helper to enable/disable UI buttons
+function setUIEnabled(enabled) {
+  [addButton, resetButton, playerInput].forEach(el => {
+    el.disabled = !enabled;
+  });
+}
 
 
   const ladderRef = db.ref("ladder");
