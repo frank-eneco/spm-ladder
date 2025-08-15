@@ -2,7 +2,7 @@
   const firebaseConfig = {
     apiKey: "AIzaSyCTfDaYZ5e7frfkVQpnJS460a5_xOI2cwA",
     authDomain: "spm-ladder.firebaseapp.com",
-    databaseURL: "https://spm-ladder-default-rtdb.firebaseio.com",
+    databaseURL: "https://spm-ladder-default-rtdb.europe-west1.firebasedatabase.app/",
     projectId: "spm-ladder",
     storageBucket: "spm-ladder.firebasestorage.app",
     messagingSenderId: "164520026060",
