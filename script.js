@@ -10,6 +10,16 @@
 
   firebase.initializeApp(firebaseConfig);
   const db = firebase.database(); // Realtime DB
+  // Automatically sign in users anonymously  
+  const auth = firebase.auth();
+    
+  auth.signInAnonymously()
+    .catch(err => {
+      console.error("Anonymous sign-in failed:", err);
+    });
+
+
+
   const ladderRef = db.ref("ladder");
   const historyRef = db.ref("ladderHistory");
 
