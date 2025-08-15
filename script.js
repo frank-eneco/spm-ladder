@@ -30,10 +30,10 @@
   // Disable UI until auth completes
   setUIEnabled(false);
 
-  // Anonymous auth
+  // Sign in anonymously
   auth.signInAnonymously().catch(err => console.error("Anonymous sign-in failed:", err));
 
-  // Enable buttons only after auth
+  // Enable UI only after auth
   auth.onAuthStateChanged(user => {
     if (user) {
       console.log("Signed in anonymously as", user.uid);
@@ -45,7 +45,7 @@
     [addButton, resetButton, playerInput].forEach(el => el.disabled = !enabled);
   }
 
-  // History toggle
+  // Toggle history display
   viewHistoryBtn.addEventListener('click', () => {
     historyContainer.classList.toggle('hidden');
   });
@@ -109,7 +109,7 @@
 
   function updateLadder() {
     if (!auth.currentUser) {
-      console.warn("Cannot write ladder yet, not signed in");
+      console.warn("Cannot write: not signed in yet");
       return;
     }
 
@@ -129,6 +129,7 @@
     });
   }
 
+  // Sync ladder from Firebase
   ladderRef.on("value", snapshot => {
     const ladderData = snapshot.val();
     if (Array.isArray(ladderData)) currentLadder = ladderData;
@@ -141,10 +142,11 @@
     }
   });
 
+  // Hook up buttons
   addButton.addEventListener("click", addPlayer);
   resetButton.addEventListener("click", resetLadder);
 
-  // Expose for inline onclick
+  // Expose functions for inline onclick
   window.moveUp = moveUp;
   window.moveDown = moveDown;
   window.removePlayer = removePlayer;
