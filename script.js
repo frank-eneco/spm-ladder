@@ -3,6 +3,7 @@
     apiKey: "AIzaSyCTfDaYZ5e7frfkVQpnJS460a5_xOI2cwA",
     authDomain: "spm-ladder.firebaseapp.com",
     projectId: "spm-ladder",
+    databaseURL: "https://spm-ladder-default-rtdb.firebaseio.com", // <--- REQUIRED for Realtime DB
     storageBucket: "spm-ladder.firebasestorage.app",
     messagingSenderId: "164520026060",
     appId: "1:164520026060:web:a68ce945f128bec4b38769"
