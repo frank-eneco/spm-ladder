@@ -1,13 +1,15 @@
   // --- Firebase config ---
-  const firebaseConfig = {
-    apiKey: "AIzaSyCTfDaYZ5e7frfkVQpnJS460a5_xOI2cwA",
-    authDomain: "spm-ladder.firebaseapp.com",
-    databaseURL: "https://spm-ladder-default-rtdb.europe-west1.firebasedatabase.app/",
-    projectId: "spm-ladder",
-    storageBucket: "spm-ladder.firebasestorage.app",
-    messagingSenderId: "164520026060",
-    appId: "1:164520026060:web:a68ce945f128bec4b38769"
-  };
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCTfDaYZ5e7frfkVQpnJS460a5_xOI2cwA",
+  authDomain: "spm-ladder.firebaseapp.com",
+  databaseURL: "https://spm-ladder-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "spm-ladder",
+  storageBucket: "spm-ladder.firebasestorage.app",
+  messagingSenderId: "164520026060",
+  appId: "1:164520026060:web:a68ce945f128bec4b38769"
+};
+
 
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
