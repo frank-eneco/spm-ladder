@@ -1,18 +1,19 @@
-<script>
+  // --- Firebase config ---
   const firebaseConfig = {
     apiKey: "AIzaSyCTfDaYZ5e7frfkVQpnJS460a5_xOI2cwA",
     authDomain: "spm-ladder.firebaseapp.com",
+    databaseURL: "https://spm-ladder-default-rtdb.firebaseio.com",
     projectId: "spm-ladder",
-    databaseURL: "https://spm-ladder-default-rtdb.firebaseio.com", // <--- REQUIRED for Realtime DB
     storageBucket: "spm-ladder.firebasestorage.app",
     messagingSenderId: "164520026060",
     appId: "1:164520026060:web:a68ce945f128bec4b38769"
   };
 
   firebase.initializeApp(firebaseConfig);
-  const db = firebase.database();
   const auth = firebase.auth();
+  const db = firebase.database();
 
+  // --- References ---
   const ladderRef = db.ref("ladder");
   const historyRef = db.ref("ladderHistory");
 
@@ -26,31 +27,31 @@
   let currentLadder = [];
   let initialized = false;
   let explicitReset = false;
+  let authReady = false;
   let historyTimer = null;
 
-  // Disable UI until auth completes
+  // --- Disable UI initially ---
   setUIEnabled(false);
-
-  // Sign in anonymously
-  auth.signInAnonymously().catch(err => console.error("Anonymous sign-in failed:", err));
-
-  // Enable UI only after auth
-  auth.onAuthStateChanged(user => {
-    if (user) {
-      console.log("Signed in anonymously as", user.uid);
-      if (initialized) setUIEnabled(true);
-    }
-  });
 
   function setUIEnabled(enabled) {
     [addButton, resetButton, playerInput].forEach(el => el.disabled = !enabled);
   }
 
-  // Toggle history display
-  viewHistoryBtn.addEventListener('click', () => {
-    historyContainer.classList.toggle('hidden');
+  // --- Anonymous auth ---
+  auth.signInAnonymously().catch(err => console.error("Anonymous sign-in failed:", err));
+
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      console.log("Signed in anonymously:", user.uid);
+      authReady = true;
+      if (initialized) setUIEnabled(true);
+    } else {
+      authReady = false;
+      setUIEnabled(false);
+    }
   });
 
+  // --- Ladder rendering ---
   function renderLadder(players) {
     ladderEl.innerHTML = "";
     players.forEach((player, index) => {
@@ -68,38 +69,35 @@
     });
   }
 
+  // --- Player actions ---
   function addPlayer() {
     const name = playerInput.value.trim();
-    if (!initialized || !name) return;
-    currentLadder = [...currentLadder, name];
+    if (!initialized || !authReady || !name) return;
+    currentLadder.push(name);
     playerInput.value = "";
     updateLadder();
   }
 
   function removePlayer(index) {
-    if (!initialized) return;
-    currentLadder = currentLadder.filter((_, i) => i !== index);
+    if (!initialized || !authReady) return;
+    currentLadder.splice(index, 1);
     updateLadder();
   }
 
   function moveUp(index) {
-    if (!initialized || index <= 0) return;
-    const next = [...currentLadder];
-    [next[index - 1], next[index]] = [next[index], next[index - 1]];
-    currentLadder = next;
+    if (!initialized || !authReady || index <= 0) return;
+    [currentLadder[index-1], currentLadder[index]] = [currentLadder[index], currentLadder[index-1]];
     updateLadder();
   }
 
   function moveDown(index) {
-    if (!initialized || index >= currentLadder.length - 1) return;
-    const next = [...currentLadder];
-    [next[index + 1], next[index]] = [next[index], next[index + 1]];
-    currentLadder = next;
+    if (!initialized || !authReady || index >= currentLadder.length-1) return;
+    [currentLadder[index+1], currentLadder[index]] = [currentLadder[index], currentLadder[index+1]];
     updateLadder();
   }
 
   function resetLadder() {
-    if (!initialized) return;
+    if (!initialized || !authReady) return;
     if (confirm("Are you sure you want to reset the ladder?")) {
       explicitReset = true;
       currentLadder = [];
@@ -108,12 +106,14 @@
     }
   }
 
+  // --- Ladder updates ---
   function updateLadder() {
-    if (!auth.currentUser) {
-      console.warn("Cannot write: not signed in yet");
+    if (!authReady) {
+      console.warn("Cannot write: auth not ready");
       return;
     }
 
+    // Prevent accidental empty writes
     if (currentLadder.length === 0 && !explicitReset) return;
 
     ladderRef.transaction(() => currentLadder, (error, committed) => {
@@ -130,7 +130,7 @@
     });
   }
 
-  // Sync ladder from Firebase
+  // --- Sync from Firebase ---
   ladderRef.on("value", snapshot => {
     const ladderData = snapshot.val();
     if (Array.isArray(ladderData)) currentLadder = ladderData;
@@ -139,16 +139,18 @@
 
     if (!initialized) {
       initialized = true;
-      if (auth.currentUser) setUIEnabled(true);
+      if (authReady) setUIEnabled(true);
     }
   });
 
-  // Hook up buttons
+  // --- Button handlers ---
   addButton.addEventListener("click", addPlayer);
   resetButton.addEventListener("click", resetLadder);
+  viewHistoryBtn.addEventListener('click', () => historyContainer.classList.toggle('hidden'));
 
-  // Expose functions for inline onclick
+  // --- Expose for inline HTML onclick ---
   window.moveUp = moveUp;
   window.moveDown = moveDown;
   window.removePlayer = removePlayer;
+
 </script>
