@@ -1,4 +1,3 @@
-  // --- Firebase config ---
 // Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyCTfDaYZ5e7frfkVQpnJS460a5_xOI2cwA",
@@ -9,7 +8,6 @@ const firebaseConfig = {
   messagingSenderId: "164520026060",
   appId: "1:164520026060:web:a68ce945f128bec4b38769"
 };
-
 
   firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
