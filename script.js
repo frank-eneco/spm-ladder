@@ -18,10 +18,11 @@
   const auth = firebase.auth();
   const db = firebase.database();
 
-  // --- References (will be used after login) ---
+  // --- Refs (set after login) ---
   let ladderRef = null;
   let historyRef = null;
 
+  // --- UI elements ---
   const ladderEl = document.getElementById("ladder");
   const playerInput = document.getElementById("playerInput");
   const addButton = document.getElementById("addButton");
@@ -30,14 +31,10 @@
   const historyContainer = document.getElementById("historyContainer");
 
   let currentLadder = [];
-  let initialized = false;
-  let explicitReset = false;
   let authReady = false;
-  let historyTimer = null;
 
   // --- Disable UI initially ---
   setUIEnabled(false);
-
   function setUIEnabled(enabled) {
     [addButton, resetButton, playerInput].forEach(el => el.disabled = !enabled);
   }
@@ -45,8 +42,7 @@
   // --- Auth flow ---
   function startAuth() {
     auth.signInAnonymously().catch(err => {
-      console.error("Anonymous sign-in failed:", err);
-      // retry after short delay
+      console.error("❌ Anonymous sign-in failed:", err);
       setTimeout(startAuth, 2000);
     });
   }
@@ -57,6 +53,7 @@
       console.log("✅ Signed in anonymously:", user.uid);
       authReady = true;
       initDatabase();
+      setUIEnabled(true);
     } else {
       console.warn("⚠️ Signed out");
       authReady = false;
@@ -64,7 +61,7 @@
     }
   });
 
-  // --- Initialize database listeners after auth ---
+  // --- Database listeners ---
   function initDatabase() {
     if (!authReady) return;
 
@@ -75,15 +72,10 @@
       const ladderData = snapshot.val();
       currentLadder = Array.isArray(ladderData) ? ladderData : [];
       renderLadder(currentLadder);
-
-      if (!initialized) {
-        initialized = true;
-        if (authReady) setUIEnabled(true);
-      }
     });
   }
 
-  // --- Ladder rendering ---
+  // --- Rendering ---
   function renderLadder(players) {
     ladderEl.innerHTML = "";
     players.forEach((player, index) => {
@@ -92,15 +84,76 @@
       li.innerHTML = `
         <span>${index + 1}. ${player}</span>
         <div class="space-x-2">
-          ${index > 0 ? `<button class="text-blue-600" onclick="moveUp(${index})">↑</button>` : ""}
-          ${index < players.length - 1 ? `<button class="text-blue-600" onclick="moveDown(${index})">↓</button>` : ""}
-          <button class="text-red-600" onclick="removePlayer(${index})">✖</button>
+          ${index > 0 ? `<button onclick="moveUp(${index})">↑</button>` : ""}
+          ${index < players.length - 1 ? `<button onclick="moveDown(${index})">↓</button>` : ""}
+          <button onclick="removePlayer(${index})">✖</button>
         </div>
       `;
       ladderEl.appendChild(li);
     });
   }
 
-  // --- Player actions ---
-  function addPlayer() {
-    const name = playerInput.value.t
+  // --- Actions ---
+  window.addPlayer = function() {
+    const name = playerInput.value.trim();
+    if (!name) return;
+    currentLadder.push(name);
+    saveLadder();
+    playerInput.value = "";
+  };
+
+  window.removePlayer = function(index) {
+    currentLadder.splice(index, 1);
+    saveLadder();
+  };
+
+  window.moveUp = function(index) {
+    [currentLadder[index - 1], currentLadder[index]] = [currentLadder[index], currentLadder[index - 1]];
+    saveLadder();
+  };
+
+  window.moveDown = function(index) {
+    [currentLadder[index + 1], currentLadder[index]] = [currentLadder[index], currentLadder[index + 1]];
+    saveLadder();
+  };
+
+  window.resetLadder = function() {
+    if (confirm("Reset ladder?")) {
+      saveHistory();
+      currentLadder = [];
+      saveLadder();
+    }
+  };
+
+  // --- DB save functions ---
+  function saveLadder() {
+    if (!authReady) return;
+    ladderRef.set(currentLadder).catch(err => {
+      console.error("❌ Save ladder failed:", err);
+    });
+  }
+
+  function saveHistory() {
+    if (!authReady) return;
+    const entry = {
+      timestamp: new Date().toISOString(),
+      ladder: currentLadder
+    };
+    historyRef.push(entry).catch(err => {
+      console.error("❌ Save history failed:", err);
+    });
+  }
+
+  window.viewHistory = function() {
+    if (!authReady) return;
+    historyRef.once("value").then(snapshot => {
+      const history = snapshot.val() || {};
+      historyContainer.innerHTML = Object.values(history).map(h =>
+        `<div class="mb-2 p-2 border rounded">
+          <strong>${h.timestamp}</strong><br>
+          ${h.ladder.join(", ")}
+        </div>`
+      ).join("");
+    });
+  };
+</script>
