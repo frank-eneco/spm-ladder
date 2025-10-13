@@ -14,55 +14,58 @@
   <ul id="ladder"></ul>
 
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyCTfDaYZ5e7frfkVQpnJS460a5_xOI2cwA",
-      authDomain: "spm-ladder.firebaseapp.com",
-      databaseURL: "https://spm-ladder-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "spm-ladder",
-      storageBucket: "spm-ladder.firebasestorage.app",
-      messagingSenderId: "164520026060",
-      appId: "1:164520026060:web:a68ce945f128bec4b38769"
-    };
+  const firebaseConfig = {
+    apiKey: "AIzaSyCTfDaYZ5e7frfkVQpnJS460a5_xOI2cwA",
+    authDomain: "spm-ladder.firebaseapp.com",
+    databaseURL: "https://spm-ladder-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "spm-ladder",
+    storageBucket: "spm-ladder.firebasestorage.app",
+    messagingSenderId: "164520026060",
+    appId: "1:164520026060:web:a68ce945f128bec4b38769"
+  };
 
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-    const auth = firebase.auth();
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.database();
 
-    let ladderRef = db.ref("ladder");
-    let currentLadder = [];
+  const ladderRef = db.ref("ladder");
+  const ladderEl = document.getElementById("ladder");
+  const playerInput = document.getElementById("playerInput");
+  const addButton = document.getElementById("addButton");
 
-    // --- Step 1: Anonymous sign-in ---
-    auth.signInAnonymously()
-      .then(() => console.log("Signed in anonymously"))
-      .catch(err => console.error("Sign-in failed:", err));
+  let currentLadder = [];
 
-    // --- Step 2: Listen to ladder ---
-    ladderRef.on("value", snapshot => {
-      const data = snapshot.val() || [];
-      currentLadder = data;
+  // Wait for auth before listening
+  auth.signInAnonymously().then(() => {
+    console.log("Signed in anonymously");
+    listenToLadder();
+  }).catch(err => console.error("Auth failed", err));
+
+  function listenToLadder() {
+    ladderRef.on("value", (snapshot) => {
+      const data = snapshot.val();
+      currentLadder = Array.isArray(data) ? data : [];
       renderLadder();
-    }, err => console.error("Read failed:", err));
+    });
+  }
 
-    // --- Step 3: Render + Add ---
-    function renderLadder() {
-      const list = document.getElementById("ladder");
-      list.innerHTML = "";
-      currentLadder.forEach(name => {
-        const li = document.createElement("li");
-        li.textContent = name;
-        list.appendChild(li);
-      });
-    }
+  function renderLadder() {
+    ladderEl.innerHTML = "";
+    currentLadder.forEach((player, i) => {
+      const li = document.createElement("li");
+      li.textContent = `${i + 1}. ${player}`;
+      ladderEl.appendChild(li);
+    });
+  }
 
-    document.getElementById("addButton").onclick = () => {
-      const input = document.getElementById("playerInput");
-      const name = input.value.trim();
-      if (!name) return;
-      currentLadder.push(name);
-      ladderRef.set(currentLadder)
-        .catch(err => console.error("Write failed:", err));
-      input.value = "";
-    };
-  </script>
+  addButton.addEventListener("click", () => {
+    const name = playerInput.value.trim();
+    if (!name) return;
+    currentLadder.push(name);
+    ladderRef.set(currentLadder);
+    playerInput.value = "";
+  });
+</script>
+
 </body>
 </html>
