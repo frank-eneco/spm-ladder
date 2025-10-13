@@ -1,71 +1,149 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <title>SPM Ladder</title>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #fafafa;
+      margin: 0;
+      padding-top: 50px;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+    #container {
+      display: inline-block;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      min-width: 300px;
+    }
+    input {
+      padding: 8px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 180px;
+    }
+    button {
+      padding: 8px 12px;
+      font-size: 1rem;
+      margin-left: 5px;
+      border: none;
+      border-radius: 6px;
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      text-align: left;
+    }
+    li {
+      margin: 6px 0;
+      padding: 8px;
+      background: #f1f1f1;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .player-buttons button {
+      background-color: #888;
+      margin-left: 4px;
+    }
+    .player-buttons button:hover {
+      background-color: #555;
+    }
+  </style>
 </head>
 <body>
-  <h1>SPM Ladder</h1>
-  <input id="playerInput" placeholder="Enter player name">
-  <button id="addButton">Add</button>
-  <ul id="ladder"></ul>
+  <div id="container">
+    <h1>SPM Ladder</h1>
+    <input type="text" id="playerName" placeholder="Enter player name">
+    <button id="addBtn">Add</button>
+    <ul id="ladderList"></ul>
+  </div>
 
   <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyCTfDaYZ5e7frfkVQpnJS460a5_xOI2cwA",
-    authDomain: "spm-ladder.firebaseapp.com",
-    databaseURL: "https://spm-ladder-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "spm-ladder",
-    storageBucket: "spm-ladder.firebasestorage.app",
-    messagingSenderId: "164520026060",
-    appId: "1:164520026060:web:a68ce945f128bec4b38769"
-  };
+    // --- FIREBASE INIT ---
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "spm-ladder.firebaseapp.com",
+      databaseURL: "https://spm-ladder-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "spm-ladder",
+      storageBucket: "spm-ladder.appspot.com",
+      messagingSenderId: "YOUR_ID",
+      appId: "YOUR_APP_ID"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
 
-  firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth();
-  const db = firebase.database();
+    // --- AUTH ANON ---
+    firebase.auth().signInAnonymously();
 
-  const ladderRef = db.ref("ladder");
-  const ladderEl = document.getElementById("ladder");
-  const playerInput = document.getElementById("playerInput");
-  const addButton = document.getElementById("addButton");
+    // --- REFS ---
+    const ladderRef = db.ref("ladder");
+    const listEl = document.getElementById("ladderList");
 
-  let currentLadder = [];
+    // --- ADD PLAYER ---
+    document.getElementById("addBtn").onclick = () => {
+      const name = document.getElementById("playerName").value.trim();
+      if (!name) return;
+      ladderRef.once("value", snap => {
+        const ladder = snap.val() ? Object.values(snap.val()) : [];
+        ladder.push(name);
+        ladderRef.set(ladder);
+      });
+      document.getElementById("playerName").value = "";
+    };
 
-  // Wait for auth before listening
-  auth.signInAnonymously().then(() => {
-    console.log("Signed in anonymously");
-    listenToLadder();
-  }).catch(err => console.error("Auth failed", err));
+    // --- MOVE PLAYER ---
+    function movePlayer(index, direction, ladder) {
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= ladder.length) return;
+      [ladder[index], ladder[newIndex]] = [ladder[newIndex], ladder[index]];
+      ladderRef.set(ladder);
+    }
 
-  function listenToLadder() {
-    ladderRef.on("value", (snapshot) => {
-      const data = snapshot.val();
-      currentLadder = Array.isArray(data) ? data : [];
-      renderLadder();
+    // --- LISTENER ---
+    ladderRef.on("value", snap => {
+      const ladder = snap.val() || [];
+      listEl.innerHTML = "";
+      ladder.forEach((name, i) => {
+        const li = document.createElement("li");
+        li.textContent = name;
+
+        const btns = document.createElement("div");
+        btns.classList.add("player-buttons");
+
+        const upBtn = document.createElement("button");
+        upBtn.textContent = "↑";
+        upBtn.onclick = () => movePlayer(i, -1, [...ladder]);
+
+        const downBtn = document.createElement("button");
+        downBtn.textContent = "↓";
+        downBtn.onclick = () => movePlayer(i, 1, [...ladder]);
+
+        btns.appendChild(upBtn);
+        btns.appendChild(downBtn);
+        li.appendChild(btns);
+        listEl.appendChild(li);
+      });
     });
-  }
-
-  function renderLadder() {
-    ladderEl.innerHTML = "";
-    currentLadder.forEach((player, i) => {
-      const li = document.createElement("li");
-      li.textContent = `${i + 1}. ${player}`;
-      ladderEl.appendChild(li);
-    });
-  }
-
-  addButton.addEventListener("click", () => {
-    const name = playerInput.value.trim();
-    if (!name) return;
-    currentLadder.push(name);
-    ladderRef.set(currentLadder);
-    playerInput.value = "";
-  });
-</script>
-
+  </script>
 </body>
 </html>
