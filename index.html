@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>SPM Ladder</title>
+
   <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js"></script>
@@ -78,82 +79,8 @@
     <ul id="ladderList"></ul>
   </div>
 
+ <script src="script.js"></script> 
 
-<script>
-  // Your web app's Firebase configuration
-  const firebaseConfig = {
-    apiKey: "AIzaSyCTfDaYZ5e7frfkVQpnJS460a5_xOI2cwA",
-    authDomain: "spm-ladder.firebaseapp.com",
-    databaseURL: "https://spm-ladder-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "spm-ladder",
-    storageBucket: "spm-ladder.firebasestorage.app",
-    messagingSenderId: "164520026060",
-    appId: "1:164520026060:web:a68ce945f128bec4b38769"
-  };
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.database();
-
-  firebase.auth().signInAnonymously();
-
-  const ladderRef = db.ref("ladder");
-  const listEl = document.getElementById("ladderList");
-
-  document.getElementById("addBtn").onclick = () => {
-    const name = document.getElementById("playerName").value.trim();
-    if (!name) return;
-    ladderRef.push(name); // ✅ uses your existing object format
-    document.getElementById("playerName").value = "";
-  };
-
-  function movePlayer(keyList, index, direction, ladderObj) {
-    const newIndex = index + direction;
-    if (newIndex < 0 || newIndex >= keyList.length) return;
-
-    const keys = [...keyList];
-    [keys[index], keys[newIndex]] = [keys[newIndex], keys[index]];
-
-    const newData = {};
-    keys.forEach(k => newData[k] = ladderObj[k]);
-    ladderRef.set(newData);
-  }
-
-  ladderRef.on("value", snap => {
-    const data = snap.val() || {};
-    let ladder = [];
-    let keyList = [];
-
-    // Support both formats
-    if (Array.isArray(data)) {
-      ladder = data;
-      keyList = ladder.map((_, i) => i);
-    } else {
-      keyList = Object.keys(data);
-      ladder = Object.values(data);
-    }
-
-    listEl.innerHTML = "";
-    ladder.forEach((name, i) => {
-      const li = document.createElement("li");
-      li.textContent = name;
-
-      const btns = document.createElement("div");
-      btns.classList.add("player-buttons");
-
-      const upBtn = document.createElement("button");
-      upBtn.textContent = "↑";
-      upBtn.onclick = () => movePlayer(keyList, i, -1, data);
-
-      const downBtn = document.createElement("button");
-      downBtn.textContent = "↓";
-      downBtn.onclick = () => movePlayer(keyList, i, 1, data);
-
-      btns.appendChild(upBtn);
-      btns.appendChild(downBtn);
-      li.appendChild(btns);
-      listEl.appendChild(li);
-    });
-  });
-</script>
 
 </body>
 </html>
