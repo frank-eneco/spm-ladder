@@ -1,3 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SPM Ladder</title>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #fafafa;
+      margin: 0;
+      padding-top: 50px;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+    #container {
+      display: inline-block;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      min-width: 300px;
+    }
+    input {
+      padding: 8px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 180px;
+    }
+    button {
+      padding: 8px 12px;
+      font-size: 1rem;
+      margin-left: 5px;
+      border: none;
+      border-radius: 6px;
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      text-align: left;
+    }
+    li {
+      margin: 6px 0;
+      padding: 8px;
+      background: #f1f1f1;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .player-buttons button {
+      background-color: #888;
+      margin-left: 4px;
+    }
+    .player-buttons button:hover {
+      background-color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <h1>SPM Ladder</h1>
+    <input type="text" id="playerName" placeholder="Enter player name">
+    <button id="addBtn">Add</button>
+    <ul id="ladderList"></ul>
+  </div>
+
+
 <script>
   // Your web app's Firebase configuration
   const firebaseConfig = {
@@ -73,3 +154,6 @@
     });
   });
 </script>
+
+</body>
+</html>
