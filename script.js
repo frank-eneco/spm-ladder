@@ -32,14 +32,27 @@ document.getElementById("addBtn").onclick = async () => {
   document.getElementById("playerName").value = "";
 };
 
-// --- Move player up/down ---
-async function movePlayer(index, direction, ladder) {
-  const newIndex = index + direction;
-  if (newIndex < 0 || newIndex >= ladder.length) return;
+// // --- Move player up/down ---
+// async function movePlayer(index, direction, ladder) {
+//   const newIndex = index + direction;
+//   if (newIndex < 0 || newIndex >= ladder.length) return;
 
-  [ladder[index], ladder[newIndex]] = [ladder[newIndex], ladder[index]];
-  await ladderRef.set(ladder);
+//   [ladder[index], ladder[newIndex]] = [ladder[newIndex], ladder[index]];
+//   await ladderRef.set(ladder);
+// }
+
+function movePlayer(index, direction, currentLadder) {
+  const newIndex = index + direction;
+  if (newIndex < 0 || newIndex >= currentLadder.length) return;
+
+  // Make a copy and swap positions
+  const updated = [...currentLadder];
+  [updated[index], updated[newIndex]] = [updated[newIndex], updated[index]];
+
+  // Write back the clean array
+  ladderRef.set(updated).catch(err => console.error("Reorder error:", err));
 }
+
 
 // // --- Listen for ladder changes ---
 // ladderRef.on("value", snap => {
@@ -80,43 +93,69 @@ firebase.auth().onAuthStateChanged(user => {
   }
 });
 
-function attachLadderListener() {
-  ladderRef.on("value", snap => {
-    const data = snap.val() || {};
-    let ladder = [];
-    let keyList = [];
+// function attachLadderListener() {
+//   ladderRef.on("value", snap => {
+//     const data = snap.val() || {};
+//     let ladder = [];
+//     let keyList = [];
 
-    if (Array.isArray(data)) {
-      ladder = data;
-      keyList = ladder.map((_, i) => i);
-    } else {
-      keyList = Object.keys(data);
-      ladder = Object.values(data);
-    }
+//     if (Array.isArray(data)) {
+//       ladder = data;
+//       keyList = ladder.map((_, i) => i);
+//     } else {
+//       keyList = Object.keys(data);
+//       ladder = Object.values(data);
+//     }
 
-    listEl.innerHTML = "";
-    ladder.forEach((name, i) => {
-      const li = document.createElement("li");
-      li.textContent = name;
+//     listEl.innerHTML = "";
+//     ladder.forEach((name, i) => {
+//       const li = document.createElement("li");
+//       li.textContent = name;
 
-      const btns = document.createElement("div");
-      btns.classList.add("player-buttons");
+//       const btns = document.createElement("div");
+//       btns.classList.add("player-buttons");
 
-      const upBtn = document.createElement("button");
-      upBtn.textContent = "↑";
-      upBtn.onclick = () => movePlayer(keyList, i, -1, data);
+//       const upBtn = document.createElement("button");
+//       upBtn.textContent = "↑";
+//       upBtn.onclick = () => movePlayer(keyList, i, -1, data);
 
-      const downBtn = document.createElement("button");
-      downBtn.textContent = "↓";
-      downBtn.onclick = () => movePlayer(keyList, i, 1, data);
+//       const downBtn = document.createElement("button");
+//       downBtn.textContent = "↓";
+//       downBtn.onclick = () => movePlayer(keyList, i, 1, data);
 
-      btns.appendChild(upBtn);
-      btns.appendChild(downBtn);
-      li.appendChild(btns);
-      listEl.appendChild(li);
-    });
+//       btns.appendChild(upBtn);
+//       btns.appendChild(downBtn);
+//       li.appendChild(btns);
+//       listEl.appendChild(li);
+//     });
+//   });
+// }
+ladderRef.on("value", snap => {
+  const data = snap.val() || [];
+  if (!Array.isArray(data)) return;
+
+  listEl.innerHTML = "";
+  data.forEach((name, i) => {
+    const li = document.createElement("li");
+    li.textContent = name;
+
+    const btns = document.createElement("div");
+    btns.classList.add("player-buttons");
+
+    const upBtn = document.createElement("button");
+    upBtn.textContent = "↑";
+    upBtn.onclick = () => movePlayer(i, -1, data);
+
+    const downBtn = document.createElement("button");
+    downBtn.textContent = "↓";
+    downBtn.onclick = () => movePlayer(i, 1, data);
+
+    btns.appendChild(upBtn);
+    btns.appendChild(downBtn);
+    li.appendChild(btns);
+    listEl.appendChild(li);
   });
-}
+});
 
 
 
