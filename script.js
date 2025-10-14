@@ -130,32 +130,34 @@ firebase.auth().onAuthStateChanged(user => {
 //     });
 //   });
 // }
-ladderRef.on("value", snap => {
-  const data = snap.val() || [];
-  if (!Array.isArray(data)) return;
+function attachLadderListener() {
+  ladderRef.on("value", snap => {
+    const data = snap.val() || [];
+    if (!Array.isArray(data)) return;
 
-  listEl.innerHTML = "";
-  data.forEach((name, i) => {
-    const li = document.createElement("li");
-    li.textContent = name;
+    listEl.innerHTML = "";
+    data.forEach((name, i) => {
+      const li = document.createElement("li");
+      li.textContent = name;
 
-    const btns = document.createElement("div");
-    btns.classList.add("player-buttons");
+      const btns = document.createElement("div");
+      btns.classList.add("player-buttons");
 
-    const upBtn = document.createElement("button");
-    upBtn.textContent = "↑";
-    upBtn.onclick = () => movePlayer(i, -1, data);
+      const upBtn = document.createElement("button");
+      upBtn.textContent = "↑";
+      upBtn.onclick = () => movePlayer(i, -1, data);
 
-    const downBtn = document.createElement("button");
-    downBtn.textContent = "↓";
-    downBtn.onclick = () => movePlayer(i, 1, data);
+      const downBtn = document.createElement("button");
+      downBtn.textContent = "↓";
+      downBtn.onclick = () => movePlayer(i, 1, data);
 
-    btns.appendChild(upBtn);
-    btns.appendChild(downBtn);
-    li.appendChild(btns);
-    listEl.appendChild(li);
+      btns.appendChild(upBtn);
+      btns.appendChild(downBtn);
+      li.appendChild(btns);
+      listEl.appendChild(li);
+    });
   });
-});
+}
 
 
 
