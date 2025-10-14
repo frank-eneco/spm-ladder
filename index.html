@@ -74,8 +74,18 @@
 <body>
   <div id="container">
     <h1>SPM Ladder</h1>
+    
+    <!-- New player add button -->
     <input type="text" id="playerName" placeholder="Enter player name">
     <button id="addBtn">Add</button>
+
+    <!-- Game played update button -->
+    <div id="matchContainer" style="margin-top:20px;">
+    <input type="text" id="winnerName" placeholder="Winner name">
+    <input type="text" id="loserName" placeholder="Loser name">
+    <button id="updateMatchBtn">Update</button>
+    </div>
+    
     <ul id="ladderList"></ul>
   </div>
 
