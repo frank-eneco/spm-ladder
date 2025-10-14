@@ -92,9 +92,8 @@ document.getElementById("updateMatchBtn").onclick = () => {
     // If winner is already above loser, nothing to do
     if (winnerIndex < loserIndex) return;
 
-    // Move winner just above loser
-    names.splice(winnerIndex, 1);
-    names.splice(loserIndex, 0, winner);
+    // Swap winner and loser positions
+    [names[winnerIndex], names[loserIndex]] = [names[loserIndex], names[winnerIndex]];
 
     // Rebuild object with same keys
     const newData = {};
