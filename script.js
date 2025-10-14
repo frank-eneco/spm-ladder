@@ -41,34 +41,84 @@ async function movePlayer(index, direction, ladder) {
   await ladderRef.set(ladder);
 }
 
-// --- Listen for ladder changes ---
-ladderRef.on("value", snap => {
-  const ladder = snap.val() || [];
-  if (!Array.isArray(ladder)) return; // skip if data corrupted
+// // --- Listen for ladder changes ---
+// ladderRef.on("value", snap => {
+//   const ladder = snap.val() || [];
+//   if (!Array.isArray(ladder)) return; // skip if data corrupted
 
-  listEl.innerHTML = "";
+//   listEl.innerHTML = "";
 
-  ladder.forEach((name, i) => {
-    const li = document.createElement("li");
-    li.textContent = name;
+//   ladder.forEach((name, i) => {
+//     const li = document.createElement("li");
+//     li.textContent = name;
 
-    const btns = document.createElement("div");
-    btns.classList.add("player-buttons");
+//     const btns = document.createElement("div");
+//     btns.classList.add("player-buttons");
 
-    const upBtn = document.createElement("button");
-    upBtn.textContent = "↑";
-    upBtn.onclick = () => movePlayer(i, -1, ladder);
+//     const upBtn = document.createElement("button");
+//     upBtn.textContent = "↑";
+//     upBtn.onclick = () => movePlayer(i, -1, ladder);
 
-    const downBtn = document.createElement("button");
-    downBtn.textContent = "↓";
-    downBtn.onclick = () => movePlayer(i, 1, ladder);
+//     const downBtn = document.createElement("button");
+//     downBtn.textContent = "↓";
+//     downBtn.onclick = () => movePlayer(i, 1, ladder);
 
-    btns.appendChild(upBtn);
-    btns.appendChild(downBtn);
-    li.appendChild(btns);
-    listEl.appendChild(li);
-  });
+//     btns.appendChild(upBtn);
+//     btns.appendChild(downBtn);
+//     li.appendChild(btns);
+//     listEl.appendChild(li);
+//   });
+// });
+
+firebase.auth().onAuthStateChanged(user => {
+  if (user) {
+    console.log("✅ Signed in anonymously:", user.uid);
+    attachLadderListener();
+  } else {
+    console.warn("⚠️ Signed out, retrying anonymous sign-in...");
+    firebase.auth().signInAnonymously();
+  }
 });
+
+function attachLadderListener() {
+  ladderRef.on("value", snap => {
+    const data = snap.val() || {};
+    let ladder = [];
+    let keyList = [];
+
+    if (Array.isArray(data)) {
+      ladder = data;
+      keyList = ladder.map((_, i) => i);
+    } else {
+      keyList = Object.keys(data);
+      ladder = Object.values(data);
+    }
+
+    listEl.innerHTML = "";
+    ladder.forEach((name, i) => {
+      const li = document.createElement("li");
+      li.textContent = name;
+
+      const btns = document.createElement("div");
+      btns.classList.add("player-buttons");
+
+      const upBtn = document.createElement("button");
+      upBtn.textContent = "↑";
+      upBtn.onclick = () => movePlayer(keyList, i, -1, data);
+
+      const downBtn = document.createElement("button");
+      downBtn.textContent = "↓";
+      downBtn.onclick = () => movePlayer(keyList, i, 1, data);
+
+      btns.appendChild(upBtn);
+      btns.appendChild(downBtn);
+      li.appendChild(btns);
+      listEl.appendChild(li);
+    });
+  });
+}
+
+
 
 // --- Listen for game played updates
 document.getElementById("updateMatchBtn").onclick = () => {
