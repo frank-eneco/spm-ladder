@@ -69,3 +69,40 @@ ladderRef.on("value", snap => {
     listEl.appendChild(li);
   });
 });
+
+// --- Listen for game played updates
+document.getElementById("updateMatchBtn").onclick = () => {
+  const winner = document.getElementById("winnerName").value.trim();
+  const loser = document.getElementById("loserName").value.trim();
+  if (!winner || !loser) return;
+
+  ladderRef.once("value").then(snap => {
+    const data = snap.val() || {};
+    const keys = Object.keys(data);
+    const names = Object.values(data);
+
+    const winnerIndex = names.indexOf(winner);
+    const loserIndex = names.indexOf(loser);
+
+    if (winnerIndex === -1 || loserIndex === -1) {
+      console.warn("⚠️ One or both players not found in ladder");
+      return;
+    }
+
+    // If winner is already above loser, nothing to do
+    if (winnerIndex < loserIndex) return;
+
+    // Move winner just above loser
+    names.splice(winnerIndex, 1);
+    names.splice(loserIndex, 0, winner);
+
+    // Rebuild object with same keys
+    const newData = {};
+    keys.forEach((k, i) => newData[k] = names[i]);
+    ladderRef.set(newData);
+
+    // Clear inputs
+    document.getElementById("winnerName").value = "";
+    document.getElementById("loserName").value = "";
+  });
+};
