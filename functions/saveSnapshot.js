@@ -4,7 +4,7 @@ const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
-  databaseURL: "https://spm-ladder.firebaseio.com"
+  databaseURL: "https://spm-ladder-default-rtdb.europe-west1.firebasedatabase.app/"
 });
 
 async function saveSnapshot() {
