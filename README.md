@@ -26,3 +26,11 @@ Then fill in your Firebase values locally. `firebase-config.js` is git-ignored.
 ### 3) Deployment
 
 Push to `main` (or run the `Deploy GitHub Pages` workflow manually). The workflow generates `firebase-config.js` from secrets and deploys to GitHub Pages.
+
+
+## Cloud components of this application
+- Actual page on Github pages (see link at top of README)
+- Google cloud console project [spm-ladder](https://console.cloud.google.com/welcome?project=spm-ladder)
+- Firebase realtime database [spm-ladder](https://console.firebase.google.com/u/0/project/spm-ladder/overview)
+- Github repository [spm-ladder](https://github.com/frank-eneco/spm-ladder)
+
