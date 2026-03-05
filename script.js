@@ -1,12 +1,20 @@
 // --- Firebase configuration ---
+// API key is injected at deploy time via firebase-config.js; all other
+// values are public project identifiers and safe to commit.
+if (!window.__FIREBASE_API_KEY__) {
+  throw new Error(
+    "Missing Firebase API key. Ensure firebase-config.js is loaded before script.js."
+  );
+}
+
 const firebaseConfig = {
-  apiKey: "AIzaSyCTfDaYZ5e7frfkVQpnJS460a5_xOI2cwA",
+  apiKey: window.__FIREBASE_API_KEY__,
   authDomain: "spm-ladder.firebaseapp.com",
   databaseURL: "https://spm-ladder-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "spm-ladder",
   storageBucket: "spm-ladder.firebasestorage.app",
   messagingSenderId: "164520026060",
-  appId: "1:164520026060:web:a68ce945f128bec4b38769"
+  appId: "1:164520026060:web:dea9bea89096a302b38769"
 };
 
 // --- initialize firebase app and sign in anonymously ---
